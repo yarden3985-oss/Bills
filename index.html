@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="חשבוניות" />
+<title>תזכורות חשבוניות</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi16rWmdWc15XXoNeqIiwic2hvcnRfbmFtZSI6Itep16bWmdeV16giLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZmZmZiIsInRoZW1lX2NvbG9yIjoiIzE4NUZBNSIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWwsJTNDc3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEyOCAxMjgnJTNFJTNDcmVjdCB3aWR0aD0nMTI4JyBoZWlnaHQ9JzEyOCcgcng9JzI0JyBmaWxsPSclMjMxODVGQTUnLyUzRSUzQ3RleHQgeD0nNjQnIHk9JzgwJyBmb250LXNpemU9JzY0JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSd3aGl0ZSclM0XkuK3lm70lM0MvdGV4dCUzRSUzQy9zdmclM0UiLCJzaXplcyI6IjEyOHgxMjgiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: #f5f5f5; color: #111; }
+  :root {
+    --primary: #185FA5;
+    --primary-light: #E6F1FB;
+    --text: #111;
+    --text-sub: #666;
+    --border: rgba(0,0,0,0.1);
+    --bg: #f5f5f5;
+    --card: #fff;
+    --nav-h: 64px;
+    --header-h: 68px;
+    --status-h: 0px;
+  }
+  @media (display-mode: standalone) { :root { --status-h: env(safe-area-inset-top, 0px); } }
+
+  /* Layout */
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  #header { background: #fff; padding: 12px 16px; border-bottom: 0.5px solid var(--border); padding-top: calc(12px + var(--status-h)); flex-shrink: 0; }
+  #header h1 { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--text); }
+  #header p { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
+  #content { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  #bottom-nav { background: #fff; border-top: 0.5px solid var(--border); display: flex; height: var(--nav-h); flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: none; cursor: pointer; color: #999; font-size: 11px; font-family: inherit; }
+  .nav-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: var(--primary); }
+
+  /* Screens */
+  .screen { display: none; padding: 14px; padding-bottom: 16px; }
+  .screen.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--card); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text-sub); letter-spacing: 0.06em; text-transform: uppercase; margin: 16px 0 8px; }
+  .section-label:first-child { margin-top: 0; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: var(--card); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px; }
+  .stat-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+  .stat-val { font-size: 24px; font-weight: 700; color: var(--text); }
+
+  /* Alert cards */
+  .alert-card { display: flex; align-items: center; gap: 12px; background: var(--card); border: 0.5px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+  .bill-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+  .alert-body { flex: 1; min-width: 0; }
+  .alert-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alert-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .alert-right { text-align: left; flex-shrink: 0; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+  .badge-red { background: #FCEBEB; color: #791F1F; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-green { background: #EAF3DE; color: #27500A; }
+  .amount-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+
+  /* Bill list cards */
+  .bill-card { background: var(--card); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .bill-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bill-info { flex: 1; min-width: 0; }
+  .bill-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .bill-type { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .bill-amount { font-size: 18px; font-weight: 700; color: var(--text); flex-shrink: 0; }
+  .bill-footer { display: flex; align-items: center; justify-content: space-between; border-top: 0.5px solid var(--border); padding-top: 10px; }
+  .del-btn { background: none; border: none; cursor: pointer; color: #999; font-size: 14px; padding: 6px; }
+  .reminders-dots { display: flex; gap: 5px; align-items: center; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #ddd; }
+  .dot.on { background: #639922; }
+  .dot.today { background: #E24B4A; }
+
+  /* Form */
+  .upload-zone { border: 1.5px dashed #ccc; border-radius: 12px; padding: 24px 16px; text-align: center; cursor: pointer; font-size: 14px; color: var(--text-sub); }
+  .upload-zone .upload-icon { font-size: 36px; margin-bottom: 8px; }
+  .upload-zone span { color: var(--primary); font-weight: 500; }
+  .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .type-btn { border: 1px solid var(--border); border-radius: 10px; padding: 12px 6px; cursor: pointer; background: var(--card); text-align: center; font-family: inherit; }
+  .type-btn.sel { border: 2px solid var(--primary); background: var(--primary-light); }
+  .type-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .type-name { font-size: 12px; color: var(--text-sub); }
+  .type-btn.sel .type-name { color: var(--primary); font-weight: 600; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 5px; }
+  .field input { width: 100%; height: 46px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font-size: 16px; font-family: inherit; background: var(--card); color: var(--text); outline: none; }
+  .field input:focus { border-color: var(--primary); }
+  .save-btn { width: 100%; height: 50px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 4px; }
+  .save-btn:active { opacity: 0.85; }
+  .processing { display: none; align-items: center; gap: 10px; background: #f0f4fa; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 14px; color: var(--text-sub); }
+  .spinner { width: 18px; height: 18px; border: 2px solid #ccc; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Icon colors */
+  .ic-water { background: #E6F1FB; }
+  .ic-electric { background: #FAEEDA; }
+  .ic-gas { background: #FCEBEB; }
+  .ic-arnona { background: #EEEDFE; }
+  .ic-internet { background: #EAF3DE; }
+  .ic-other { background: #F1EFE8; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text-sub); }
+  .empty .empty-icon { font-size: 56px; opacity: 0.25; display: block; margin-bottom: 12px; }
+
+  /* Install banner */
+  #install-banner { display: none; background: var(--primary-light); border: 0.5px solid #B5D4F4; padding: 12px 16px; align-items: center; gap: 12px; }
+  #install-banner p { flex: 1; font-size: 13px; color: #0C447C; }
+  #install-banner button { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  #install-banner .close-btn { background: none; border: none; color: #999; font-size: 18px; cursor: pointer; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="install-banner">
+    <p>📲 הוסף לדף הבית כאפליקציה לגישה מהירה</p>
+    <button onclick="installApp()">התקן</button>
+    <button class="close-btn" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+  </div>
+
+  <div id="header">
+    <h1>🔔 חשבוניות</h1>
+    <p id="header-sub">טוען...</p>
+  </div>
+
+  <div id="content">
+
+    <!-- תזכורות -->
+    <div id="screen-home" class="screen active">
+      <div id="home-inner"></div>
+    </div>
+
+    <!-- הוסף -->
+    <div id="screen-add" class="screen">
+      <div class="card">
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:10px;font-weight:500">📷 סריקה חכמה</div>
+        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">📄</div>
+          <p><span>צלם או העלה חשבונית</span></p>
+          <p style="font-size:12px;margin-top:4px">Claude יחלץ את הפרטים אוטומטית</p>
+        </div>
+        <input type="file" id="fileInput" accept="image/*,.pdf" capture="environment" onchange="handleFile(event)" style="display:none" />
+        <div id="processing" class="processing">
+          <div class="spinner"></div>
+          <span>Claude מנתח את החשבונית...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:4px;font-weight:500">סוג חשבון</div>
+        <div class="type-grid">
+          <button class="type-btn sel" onclick="pickType(this,'water')"><span class="type-icon">💧</span><span class="type-name">מים</span></button>
+          <button class="type-btn" onclick="pickType(this,'electric')"><span class="type-icon">⚡</span><span class="type-name">חשמל</span></button>
+          <button class="type-btn" onclick="pickType(this,'gas')"><span class="type-icon">🔥</span><span class="type-name">גז</span></button>
+          <button class="type-btn" onclick="pickType(this,'arnona')"><span class="type-icon">🏛️</span><span class="type-name">ארנונה</span></button>
+          <button class="type-btn" onclick="pickType(this,'internet')"><span class="type-icon">📡</span><span class="type-name">אינטרנט</span></button>
+          <button class="type-btn" onclick="pickType(this,'other')"><span class="type-icon">📋</span><span class="type-name">אחר</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:12px;font-weight:500">פרטי חשבונית</div>
+        <div class="field"><label>ספק / חברה</label><input type="text" id="f-provider" placeholder="למשל: חברת החשמל" /></div>
+        <div class="field"><label>סכום לתשלום (₪)</label><input type="number" id="f-amount" placeholder="0" inputmode="decimal" /></div>
+        <div class="field"><label>מועד אחרון לתשלום</label><input type="date" id="f-due" /></div>
+        <div class="field"><label>מספר חשבונית</label><input type="text" id="f-num" placeholder="אופציונלי" /></div>
+        <div class="field"><label>הערות</label><input type="text" id="f-notes" placeholder="הוסף הערה..." /></div>
+        <button class="save-btn" onclick="saveBill()">💾 שמור חשבונית</button>
+      </div>
+    </div>
+
+    <!-- רשימה -->
+    <div id="screen-list" class="screen">
+      <div id="list-inner"></div>
+    </div>
+
+  </div>
+
+  <nav id="bottom-nav">
+    <button class="nav-btn active" onclick="goTab('home',this)">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      תזכורות
+    </button>
+    <button class="nav-btn" onclick="goTab('add',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      הוסף
+    </button>
+    <button class="nav-btn" onclick="goTab('list',this)">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      רשימה
+    </button>
+  </nav>
+
+</div>
+
+<script>
+'use strict';
+let bills = [];
+let selType = 'water';
+let deferredPrompt = null;
+
+const TC = {
+  water:    { label:'מים',     icon:'💧', cls:'ic-water' },
+  electric: { label:'חשמל',    icon:'⚡', cls:'ic-electric' },
+  gas:      { label:'גז',      icon:'🔥', cls:'ic-gas' },
+  arnona:   { label:'ארנונה',  icon:'🏛️', cls:'ic-arnona' },
+  internet: { label:'אינטרנט', icon:'📡', cls:'ic-internet' },
+  other:    { label:'אחר',     icon:'📋', cls:'ic-other' },
+};
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+
+function installApp() {
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; document.getElementById('install-banner').style.display = 'none'; }
+}
+
+function days(d) {
+  const due = new Date(d); due.setHours(0,0,0,0);
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((due - now) / 864e5);
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  return new Date(s).toLocaleDateString('he-IL', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function goTab(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'list') renderList();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function pickType(el, t) {
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  selType = t;
+}
+
+async function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('processing').style.display = 'flex';
+  try {
+    const b64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+    const isImg = file.type.startsWith('image/');
+    const contentArr = isImg
+      ? [{ type:'image', source:{ type:'base64', media_type:file.type, data:b64 } }, { type:'text', text:'נתח את החשבונית. החזר JSON בלבד ללא טקסט נוסף: {"provider":"...","amount":0,"dueDate":"YYYY-MM-DD","invoiceNum":"...","type":"water|electric|gas|arnona|internet|other","notes":"..."}' }]
+      : [{ type:'document', source:{ type:'base64', media_type:'application/pdf', data:b64 } }, { type:'text', text:'נתח את החשבונית. החזר JSON בלבד ללא טקסט נוסף: {"provider":"...","amount":0,"dueDate":"YYYY-MM-DD","invoiceNum":"...","type":"water|electric|gas|arnona|internet|other","notes":"..."}' }];
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{ role:'user', content:contentArr }] })
+    });
+    const data = await resp.json();
+    const txt = data.content.map(i => i.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(txt);
+    if (p.provider) document.getElementById('f-provider').value = p.provider;
+    if (p.amount) document.getElementById('f-amount').value = p.amount;
+    if (p.dueDate) document.getElementById('f-due').value = p.dueDate;
+    if (p.invoiceNum) document.getElementById('f-num').value = p.invoiceNum;
+    if (p.notes) document.getElementById('f-notes').value = p.notes;
+    if (p.type && TC[p.type]) {
+      const types = ['water','electric','gas','arnona','internet','other'];
+      document.querySelectorAll('.type-btn').forEach((b,i) => {
+        b.classList.toggle('sel', types[i] === p.type);
+        if (types[i] === p.type) selType = p.type;
+      });
+    }
+    scheduleNotifications();
+  } catch(err) { alert('שגיאה בניתוח הקובץ, נסה שוב'); console.error(err); }
+  document.getElementById('processing').style.display = 'none';
+}
+
+function saveBill() {
+  const provider = document.getElementById('f-provider').value.trim();
+  const dueDate = document.getElementById('f-due').value;
+  if (!provider || !dueDate) { alert('נא למלא שם ספק ותאריך'); return; }
+  const amt = parseFloat(document.getElementById('f-amount').value);
+  const bill = { id:Date.now(), type:selType, provider, amount:isNaN(amt)?0:amt, dueDate, invoiceNum:document.getElementById('f-num').value, notes:document.getElementById('f-notes').value };
+  bills.unshift(bill);
+  save();
+  scheduleNotifications();
+  ['f-provider','f-amount','f-due','f-num','f-notes'].forEach(id => document.getElementById(id).value = '');
+  goTab('home', document.querySelectorAll('.nav-btn')[0]);
+}
+
+function delBill(id) {
+  if (!confirm('למחוק את החשבונית?')) return;
+  bills = bills.filter(b => b.id !== id);
+  save();
+  renderHome();
+  renderList();
+}
+
+function save() {
+  try { localStorage.setItem('bills_pwa_v1', JSON.stringify(bills)); } catch(e){}
+}
+
+function load() {
+  try { const d = localStorage.getItem('bills_pwa_v1'); if (d) bills = JSON.parse(d); } catch(e){}
+  if (!bills.length) {
+    const off = n => { const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; };
+    bills = [
+      { id:1, type:'water', provider:'תאגיד מים', amount:280, dueDate:off(0), invoiceNum:'2024-001', notes:'' },
+      { id:2, type:'electric', provider:'חברת החשמל', amount:650, dueDate:off(8), invoiceNum:'2024-332', notes:'' },
+      { id:3, type:'arnona', provider:'עיריית אשדוד', amount:1200, dueDate:off(13), invoiceNum:'2024-A05', notes:'תשלום חצי שנתי' },
+    ];
+    save();
+  }
+}
+
+function renderHome() {
+  const el = document.getElementById('home-inner');
+  const pending = bills.filter(b => days(b.dueDate) >= 0).length;
+  document.getElementById('header-sub').textContent = pending + ' חשבוניות ממתינות לתשלום';
+  if (!bills.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">🔕</span><p>אין חשבוניות עדיין<br>לחץ + להוסיף חשבונית</p></div>'; return; }
+  const grps = [
+    { label:'🔴 תשלום היום', items:bills.filter(b=>days(b.dueDate)===0), badge:'badge-red', dayFn:()=>'היום!' },
+    { label:'⛔ פג תוקף', items:bills.filter(b=>days(b.dueDate)<0), badge:'badge-red', dayFn:b=>`${Math.abs(days(b.dueDate))} ימים באיחור` },
+    { label:'🟠 דחוף — עד 3 ימים', items:bills.filter(b=>{const d=days(b.dueDate);return d>0&&d<=3;}), badge:'badge-amber', dayFn:b=>`${days(b.dueDate)} ימים` },
+    { label:'🟡 בקרוב — עד שבועיים', items:bills.filter(b=>{const d=days(b.dueDate);return d>3&&d<=14;}), badge:'badge-amber', dayFn:b=>`${days(b.dueDate)} ימים` },
+    { label:'🟢 מאוחר יותר', items:bills.filter(b=>days(b.dueDate)>14), badge:'badge-green', dayFn:b=>`${days(b.dueDate)} ימים` },
+  ];
+  let html = '';
+  grps.forEach(g => {
+    if (!g.items.length) return;
+    html += `<div class="section-label">${g.label}</div>`;
+    g.items.forEach(b => {
+      const cfg = TC[b.type]||TC.other;
+      html += `<div class="alert-card">
+        <div class="bill-icon ${cfg.cls}">${cfg.icon}</div>
+        <div class="alert-body">
+          <div class="alert-name">${b.provider}</div>
+          <div class="alert-sub">${fmtDate(b.dueDate)}</div>
+        </div>
+        <div class="alert-right">
+          <div class="badge ${g.badge}">${g.dayFn(b)}</div>
+          ${b.amount?`<div class="amount-sub">₪${Math.round(b.amount).toLocaleString('he-IL')}</div>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function renderList() {
+  const el = document.getElementById('list-inner');
+  if (!bills.length) { el.innerHTML='<div class="empty"><span class="empty-icon">📂</span><p>אין חשבוניות שמורות</p></div>'; return; }
+  const total = bills.reduce((s,b)=>s+(b.amount||0),0);
+  const pending = bills.filter(b=>days(b.dueDate)>=0).length;
+  let html = `<div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">חשבוניות</div><div class="stat-val">${bills.length}</div></div>
+    <div class="stat-card"><div class="stat-label">סכום כולל</div><div class="stat-val" style="font-size:18px">₪${Math.round(total).toLocaleString('he-IL')}</div></div>
+  </div>`;
+  bills.forEach(b => {
+    const cfg = TC[b.type]||TC.other;
+    const d = days(b.dueDate);
+    const chipCls = d<0?'badge-red':d<=3?'badge-red':d<=7?'badge-amber':'badge-green';
+    const dLabel = d===0?'היום':d<0?`${Math.abs(d)} ימים באיחור`:`${d} ימים`;
+    const rems = [14,7,3,1,0];
+    const dots = rems.map(r=>`<div class="dot ${d<=0&&r===0?'today':d<=r&&d>=0?'on':''}"></div>`).join('');
+    html += `<div class="bill-card">
+      <div class="bill-top">
+        <div class="bill-icon ${cfg.cls}">${cfg.icon}</div>
+        <div class="bill-info">
+          <div class="bill-name">${b.provider}</div>
+          <div class="bill-type">${cfg.label}${b.invoiceNum?' · '+b.invoiceNum:''}</div>
+        </div>
+        ${b.amount?`<div class="bill-amount">₪${Math.round(b.amount).toLocaleString('he-IL')}</div>`:''}
+      </div>
+      <div class="bill-footer">
+        <div><span class="badge ${chipCls}">📅 ${fmtDate(b.dueDate)} · ${dLabel}</span></div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="reminders-dots" title="תזכורות: 14, 7, 3, 1 יום, היום">${dots}</div>
+          <button class="del-btn" onclick="delBill(${b.id})" aria-label="מחק">🗑️</button>
+        </div>
+      </div>
+      ${b.notes?`<div style="font-size:12px;color:var(--text-sub);margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border)">${b.notes}</div>`:''}
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+async function scheduleNotifications() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  if (Notification.permission !== 'granted') return;
+  bills.forEach(b => {
+    const d = days(b.dueDate);
+    const cfg = TC[b.type]||TC.other;
+    if (d === 14) notify(`תזכורת: ${b.provider}`, `מועד תשלום בעוד 14 יום — ₪${Math.round(b.amount).toLocaleString('he-IL')}`);
+    if (d === 7)  notify(`תזכורת: ${b.provider}`, `שבוע לתשלום — ₪${Math.round(b.amount).toLocaleString('he-IL')}`);
+    if (d === 3)  notify(`⚠️ ${b.provider}`, `3 ימים לתשלום — ₪${Math.round(b.amount).toLocaleString('he-IL')}`);
+    if (d === 1)  notify(`🚨 ${b.provider}`, `מחר אחרון לתשלום! ₪${Math.round(b.amount).toLocaleString('he-IL')}`);
+    if (d === 0)  notify(`🔴 ${b.provider}`, `היום יום האחרון לתשלום! ₪${Math.round(b.amount).toLocaleString('he-IL')}`);
+  });
+}
+
+function notify(title, body) {
+  try { new Notification(title, { body, icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23185FA5"/><text x="32" y="44" font-size="32" text-anchor="middle" fill="white">🔔</text></svg>' }); } catch(e){}
+}
+
+load();
+renderHome();
+scheduleNotifications();
+</script>
+</body>
+</html>
